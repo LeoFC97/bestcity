@@ -299,3 +299,70 @@ exports.validateProduct = async (req, res, next) => {
     }
     next()
 }
+
+// Item Validation Functions
+exports.validateItem = (req, res, next) => {
+    // Validate name
+    req.check("name", "Item name is required").notEmpty();
+    req.check("name", "Item name must be between 1 and 100 characters")
+        .isLength({ min: 1, max: 100 });
+    
+    // Validate price
+    req.check("price", "Price is required").notEmpty();
+    req.check("price", "Price must be a valid number").isNumeric();
+    req.check("price", "Price cannot be negative").custom((value) => {
+        return parseFloat(value) >= 0;
+    });
+    
+    // Check for errors
+    const errors = req.validationErrors();
+    if (errors) {
+        errorHandler();
+        const firstError = errors.map(error => error.msg)[0];
+        return res.status(400).json({ error: firstError });
+    }
+    
+    // Convert price to number
+    if (req.body.price) {
+        req.body.price = parseFloat(req.body.price);
+    }
+    
+    next();
+};
+
+exports.validateItemUpdate = (req, res, next) => {
+    // For updates, fields are optional but if provided must be valid
+    if (req.body.name !== undefined) {
+        req.check("name", "Item name must be between 1 and 100 characters")
+            .isLength({ min: 1, max: 100 });
+    }
+    
+    if (req.body.price !== undefined) {
+        req.check("price", "Price must be a valid number").isNumeric();
+        req.check("price", "Price cannot be negative").custom((value) => {
+            return parseFloat(value) >= 0;
+        });
+    }
+    
+    // Check if at least one field is provided
+    if (!req.body.name && req.body.price === undefined) {
+        return res.status(400).json({ 
+            error: "Please provide at least one field to update (name or price)" 
+        });
+    }
+    
+    // Check for errors
+    const errors = req.validationErrors();
+    if (errors) {
+        errorHandler();
+        const firstError = errors.map(error => error.msg)[0];
+        return res.status(400).json({ error: firstError });
+    }
+    
+    // Convert price to number if provided
+    if (req.body.price !== undefined) {
+        req.body.price = parseFloat(req.body.price);
+    }
+    
+    next();
+};

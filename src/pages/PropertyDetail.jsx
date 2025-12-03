@@ -1,11 +1,16 @@
+import { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { FiHome, FiMaximize2, FiCalendar, FiTrendingUp, FiUsers, FiDollarSign, FiGrid } from 'react-icons/fi';
 import { FacebookShareButton, TwitterShareButton, LinkedinShareButton } from 'react-share';
-import { FaFacebook, FaTwitter, FaLinkedin, FaEthereum, FaWallet } from 'react-icons/fa';
+import { FaFacebook, FaTwitter, FaLinkedin, FaEthereum, FaWallet, FaCheck } from 'react-icons/fa';
+import WalletConnection from '../components/WalletConnection';
+import { useMetaMask } from '../hooks/useMetaMask';
 
 function PropertyDetail() {
   const { id } = useParams();
+  const [isWalletModalOpen, setIsWalletModalOpen] = useState(false);
+  const { isConnected, formattedAddress, formattedBalance } = useMetaMask();
 
   const property = {
     id: parseInt(id),
@@ -77,7 +82,6 @@ function PropertyDetail() {
 
   return (
     <div className="min-h-screen bg-secondary-50">
-      {/* Navigation */}
       <div className="bg-white shadow">
         <div className="container py-4">
           <div className="flex items-center space-x-2 text-sm">
@@ -90,12 +94,9 @@ function PropertyDetail() {
         </div>
       </div>
 
-      {/* Main Content */}
       <div className="container py-8">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Left Column */}
           <div className="lg:col-span-2 space-y-8">
-            {/* Image Gallery */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -121,7 +122,6 @@ function PropertyDetail() {
               </div>
             </motion.div>
 
-            {/* Property Details */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -133,7 +133,6 @@ function PropertyDetail() {
               
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
                 <div className="flex items-center space-x-2">
-                  {/* <FiBed className="text-primary-600" /> */}
                   <span>{property.parkingSpaces} Parking</span>
                 </div>
                 <div className="flex items-center space-x-2">
@@ -160,7 +159,6 @@ function PropertyDetail() {
                 ))}
               </div>
 
-              {/* Token Details */}
               <h3 className="text-xl font-semibold mb-4">Token Information</h3>
               <div className="bg-secondary-50 rounded-lg p-6 mb-6">
                 <div className="grid grid-cols-2 gap-4">
@@ -187,7 +185,6 @@ function PropertyDetail() {
                 </div>
               </div>
 
-              {/* Financial Details */}
               <h3 className="text-xl font-semibold mb-4">Financial Overview</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="bg-secondary-50 rounded-lg p-6">
@@ -225,7 +222,6 @@ function PropertyDetail() {
             transition={{ delay: 0.2 }}
             className="space-y-6"
           >
-            {/* Investment Card */}
             <div className="bg-white rounded-lg shadow-md p-6">
               <div className="flex justify-between items-center mb-4">
                 <div>
@@ -248,7 +244,6 @@ function PropertyDetail() {
                 </div>
               </div>
 
-              {/* Investment Metrics */}
               <div className="space-y-3 mb-6">
                 <div className="flex justify-between">
                   <span className="text-secondary-600">Rental Yield</span>
@@ -264,7 +259,6 @@ function PropertyDetail() {
                 </div>
               </div>
 
-              {/* Funding Progress */}
               <div className="mb-6">
                 <div className="flex justify-between text-sm mb-1">
                   <span className="text-secondary-600">Funding Progress</span>
@@ -288,10 +282,34 @@ function PropertyDetail() {
                 View 3D version
               </Link>
 
-              <button className="btn w-full mb-4 flex items-center justify-center">
-                <FaWallet className="mr-2" />
-                Connect Wallet to Invest
-              </button>
+              {isConnected ? (
+                <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-4">
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center">
+                      <FaCheck className="text-green-500 mr-2" />
+                      <span className="text-green-700 font-medium">Wallet Connected</span>
+                    </div>
+                  </div>
+                  <div className="text-sm text-gray-600">
+                    <div>Address: {formattedAddress}</div>
+                    <div>Balance: {formattedBalance} ETH</div>
+                  </div>
+                  <button 
+                    onClick={() => setIsWalletModalOpen(true)}
+                    className="btn btn-primary w-full mt-3"
+                  >
+                    Invest Now
+                  </button>
+                </div>
+              ) : (
+                <button 
+                  onClick={() => setIsWalletModalOpen(true)}
+                  className="btn w-full mb-4 flex items-center justify-center hover:bg-primary-700 transition-colors"
+                >
+                  <FaWallet className="mr-2" />
+                  Connect Wallet to Invest
+                </button>
+              )}
               
               <div className="flex items-center justify-center space-x-4 pt-4 border-t">
                 <FacebookShareButton url={shareUrl}>
@@ -306,7 +324,6 @@ function PropertyDetail() {
               </div>
             </div>
 
-            {/* Agent Card */}
             <div className="bg-white rounded-lg shadow-md p-6">
               <div className="flex items-center space-x-4 mb-4">
                 <img
@@ -334,6 +351,14 @@ function PropertyDetail() {
           </motion.div>
         </div>
       </div>
+
+      <WalletConnection 
+        isOpen={isWalletModalOpen}
+        onClose={() => setIsWalletModalOpen(false)}
+        onConnected={(walletInfo) => {
+          console.log('Wallet connected:', walletInfo);
+        }}
+      />
     </div>
   );
 }
